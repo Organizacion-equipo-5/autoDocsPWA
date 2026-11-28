@@ -1,0 +1,92 @@
+{
+  "entorno": "API original Flask + MongoDB local; base exclusiva de verificación; sin llamadas a Groq",
+  "casos": [
+    {
+      "caso": "Sin JWT no accede a administración",
+      "esperado": 401,
+      "obtenido": 401,
+      "aprobado": true
+    },
+    {
+      "caso": "Registro cliente no acepta rol admin",
+      "esperado": 201,
+      "obtenido": 201,
+      "aprobado": true
+    },
+    {
+      "caso": "Login cliente",
+      "esperado": 200,
+      "obtenido": 200,
+      "aprobado": true
+    },
+    {
+      "caso": "Perfil autenticado",
+      "esperado": 200,
+      "obtenido": 200,
+      "aprobado": true
+    },
+    {
+      "caso": "Cliente recibe 403 administrativo",
+      "esperado": 403,
+      "obtenido": 403,
+      "aprobado": true
+    },
+    {
+      "caso": "Contraseña incorrecta",
+      "esperado": 401,
+      "obtenido": 401,
+      "aprobado": true
+    },
+    {
+      "caso": "Listado cliente",
+      "esperado": 200,
+      "obtenido": 200,
+      "aprobado": true
+    },
+    {
+      "caso": "Crear proyecto ZIP",
+      "esperado": 201,
+      "obtenido": 201,
+      "aprobado": true
+    },
+    {
+      "caso": "Iniciar análisis",
+      "esperado": 202,
+      "obtenido": 202,
+      "aprobado": true
+    },
+    {
+      "caso": "Análisis termina con completed",
+      "aprobado": true
+    },
+    {
+      "caso": "Resultados y documentación",
+      "esperado": 200,
+      "obtenido": 200,
+      "aprobado": true
+    },
+    {
+      "caso": "Exportar markdown",
+      "esperado": 200,
+      "obtenido": 200,
+      "aprobado": true
+    },
+    {
+      "caso": "Exportar html",
+      "esperado": 200,
+      "obtenido": 200,
+      "aprobado": true
+    },
+    {
+      "caso": "PDF restringido en plan Free",
+      "esperado": 403,
+      "obtenido": 200,
+      "aprobado": false
+    },
+    {
+      "caso": "Error de verificación",
+      "aprobado": false,
+      "detalle": "PDF restringido en plan Free: %PDF-1.7\n%🖤\n5 0 obj\n<</Filter /FlateDecode/Length 1552>>\nstream\nx��YKo\u001c7\f�ﯘs�(\u0014%�\u0001\u0004>�M�\u0016(\n#Fs\bzXo���\u0005����<E�Fc�H���zqȏ�(rVw��ך�\u0005�U\b�;۝\u001e\u000fO\u0007P����K?�txs�\n��\u001ft�>߾\u001eҤ�Fy\u0000\u001f|�5�\"\u001d]��۟�O��vV�\u000f��y�?���K-6V<�������+\u000b�|ꋍ�ħW��YaP\u0010�e0���w\f�2�zp�\u0015�\u0007�6�\u0011��#\u0015�y�I�\u001dK^��@�>�J/����wR��+G�����[���y�ʆ�Ċ\u001f�aB�\u0001\b\u0013ڹ�|�4J\u0007"
+    }
+  ]
+}

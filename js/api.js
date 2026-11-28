@@ -1,5 +1,18 @@
 // API propia de AutoDocs, compartida con el cliente móvil. Nunca se cachea.
-export const API_BASE = 'https://autodocs-1.onrender.com';
+export const API_PREDETERMINADA = 'http://127.0.0.1:5000';
+export function validarServidor(valor) {
+  try {
+    const url = new URL(valor.trim());
+    const local = ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
+    if ((url.protocol !== 'https:' && !(url.protocol === 'http:' && local)) || url.username || url.password || url.search || url.hash || url.pathname !== '/') return null;
+    return url.origin;
+  } catch { return null; }
+}
+function servidorGuardado() {
+  try { return validarServidor(localStorage.getItem('autodocs-servidor') || '') || API_PREDETERMINADA; }
+  catch { return API_PREDETERMINADA; }
+}
+export let API_BASE = servidorGuardado();
 let tokenMemoria = '';
 export function tokenActual() {
   try { return sessionStorage.getItem('autodocs-token') || tokenMemoria; } catch { return tokenMemoria; }
@@ -7,6 +20,13 @@ export function tokenActual() {
 export function guardarToken(token) {
   tokenMemoria = token || '';
   try { token ? sessionStorage.setItem('autodocs-token', token) : sessionStorage.removeItem('autodocs-token'); } catch { /* sesión en memoria */ }
+}
+export function configurarServidor(valor) {
+  const url = validarServidor(valor);
+  if (!url) throw new Error('Usa una dirección HTTPS o http://127.0.0.1:5000 para el servidor local, sin rutas ni credenciales.');
+  if (url !== API_BASE) guardarToken('');
+  API_BASE = url;
+  try { localStorage.setItem('autodocs-servidor', url); } catch { /* configuración en memoria */ }
 }
 export async function api(ruta, { method = 'GET', body, archivo = false } = {}) {
   const headers = {};
@@ -20,7 +40,7 @@ export async function api(ruta, { method = 'GET', body, archivo = false } = {}) 
       cache: 'no-store', signal: AbortSignal.timeout(60000)
     });
   } catch {
-    throw new Error('No se pudo conectar con el servidor. Revisa tu conexión o inténtalo más tarde. El modo local sigue disponible.');
+    throw new Error('No se pudo conectar con el servidor. Comprueba la dirección en Mi cuenta y que AutoDocs esté ejecutándose. El modo local sigue disponible.');
   }
   if (respuesta.status === 401 || respuesta.status === 422) {
     guardarToken('');

@@ -17,7 +17,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Despliegue
 - Caché `autodocs-v2.6.0`; conserva IndexedDB v2. Se incluyen los módulos de cuenta y API para abrir la interfaz sin conexión.
-- La API Render respondió HTTP 503 “Service Suspended” en la verificación inicial. Los flujos autenticados de producción requieren reactivarla y validarlos con cuentas de cliente y administrador.
+- Se reutiliza la API de la plataforma web local (`http://127.0.0.1:5000`) y su generador profesional; dirección configurable en Mi cuenta. El backend debe ejecutarse en el equipo o estar disponible mediante HTTPS. No requiere Render.
 
 ## [2.5.0] - 2026-11-14
 ### Añadido

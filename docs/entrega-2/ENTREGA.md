@@ -15,8 +15,8 @@ Documento de referencia: [primera entrega en Drive](https://docs.google.com/docu
 | Sugerido 2 | Archivos de código fuente y configuración | `js/`, `css/`, `index.html`, `manifest.json`, `sw.js`, `package.json`, `.github/workflows/` | Código entregado en repositorio |
 | Sugerido 3 | Evidencia de almacenamiento y documentación en plataforma de versionado | Historial Git, README, CHANGELOG, esta matriz, resultados y capturas en `docs/entrega-2/` | Completar con commit y ejecución de publicación |
 | Para entregar | Sitio de presencia con proyecto y servicios | `#/`: funcionalidades, flujo, tecnologías, servicios y enlaces de acceso | Revisado en navegador |
-| Para entregar | Apartados de cliente y administrador | `#/cuenta`, `#/nube`, `#/remoto/:id`, `#/admin`; JWT y permisos comprobados por Flask | 8 pruebas aisladas de roles; validación real de cuentas pendiente de Render |
-| Para entregar | Módulo principal con API(s) | Análisis local desde GitHub REST + archivos públicos; integración REST de proyectos/análisis/exportaciones en Flask | GitHub real probado; API propia pendiente de reactivación |
+| Para entregar | Apartados de cliente y administrador | `#/cuenta`, `#/nube`, `#/remoto/:id`, `#/admin`; JWT y permisos comprobados por Flask | Pruebas aisladas de roles y HTTP con MongoDB real |
+| Para entregar | Módulo principal con API(s) | Análisis local desde GitHub REST + archivos públicos; integración REST de proyectos/análisis/exportaciones en Flask | GitHub real y API original local probados |
 
 ## Herramientas y patrones
 
@@ -36,7 +36,8 @@ Documento de referencia: [primera entrega en Drive](https://docs.google.com/docu
 ## Configuración y contratos
 
 - Frontend: sitio estático, rutas relativas y navegación hash, compatible con `/autoDocsPWA/`.
-- Backend público: `https://autodocs-1.onrender.com`, constante `API_BASE` de `js/api.js`; no contiene secretos.
+- API existente de la plataforma web: `http://127.0.0.1:5000`, predeterminada en `js/api.js`; no contiene secretos. Mi cuenta permite elegir otra dirección HTTPS existente o una API de loopback HTTP.
+- No se configura Render. GitHub Pages sirve el frontend: para las cuentas se necesita ejecutar la API local en el equipo que abre la PWA, o usar un servidor HTTPS accesible desde ese dispositivo. Loopback no es un despliegue público del backend.
 - JWT: `sessionStorage` por pestaña, con respaldo solo en memoria si el almacenamiento no está disponible; se elimina al cerrar sesión o ante 401/422. No se guarda la contraseña.
 - Exportación remota: Bearer en cabecera y Blob descargable; no se añade el token a la URL.
 - ZIP local/remoto: máximo 50 MB en los formularios. GitHub local: 150 archivos seleccionados, máximo 300 000 bytes por archivo de texto.
@@ -56,13 +57,13 @@ Documento de referencia: [primera entrega en Drive](https://docs.google.com/docu
 | GET `/api/admin/users`, `/projects` | Gestión global | JWT + rol admin leído de la base de datos |
 | PUT `/api/admin/users/:id` | Actualizar nombre desde la PWA | JWT + rol admin en servidor |
 
-La primera entrega ya describe las variables secretas y dependencias del servidor. No se copian credenciales al frontend. La activación del backend y la configuración de MongoDB/CORS corresponden al despliegue del servidor existente.
+La primera entrega ya describe las variables secretas y dependencias del servidor. No se copian credenciales al frontend. Se reutilizan `services/doc_generator.py` y `services/exporter.py` de la plataforma web: la PWA lee `documentation.full_markdown` y descarga los formatos del mismo exportador mediante la API. No se reemplaza el generador profesional por el analizador local.
 
 ## Resultados comprobados
 
-- 16 pruebas JavaScript aprobadas, 0 fallas. Incluyen URL, 403/429 de GitHub, descarga parcial, árbol truncado, fallo total, Bearer/no-store, expiración, 403 de permisos, 503, red, multipart, exportación Blob, detección y ZIP comprimido sin red.
+- 18 pruebas JavaScript aprobadas, 0 fallas. Incluyen servidor configurable, contrato `full_markdown`, URL, 403/429 de GitHub, descarga parcial, árbol truncado, fallo total, Bearer/no-store, expiración, 403 de permisos, 503, red, multipart, exportación Blob, detección y ZIP comprimido sin red.
 - 8 pruebas de los blueprints Flask reales de la copia local, con Flask test client y colecciones de memoria: sin JWT 401; cliente 403; admin 200; un claim `role=admin` no eleva al cliente; cambiar el rol revoca permisos; login/perfil; contraseña incorrecta; registro no crea un admin.
-- Estas 24 pruebas no acreditan disponibilidad de MongoDB, Groq, Render ni un recorrido completo real de cuentas. Los dobles de red/base están identificados en los archivos de prueba.
+- Estas 26 pruebas aisladas se complementan con solicitudes HTTP a la misma aplicación Flask y MongoDB real, usando una base exclusiva de verificación y cuentas sintéticas. Se verifican registro, login, perfil, cliente 403, administrador 200, modificación de nombre, proyecto ZIP, análisis `completed`, documentación profesional, exportación y aislamiento entre usuarios. No se usaron claves de Groq ni se modificaron usuarios o proyectos existentes.
 - Navegador Chrome: sitio de presencia, formularios de cuenta, bloqueo administrativo sin sesión, validación ZIP vacío y análisis real de `Organizacion-equipo-5/autoDocsPWA` mediante GitHub. Resultado: 50 archivos, 73 funciones, 41/100 sobre el código remoto anterior a esta actualización; es una métrica del analizador, no una calificación de la entrega.
 - Exportación Markdown descargada y verificada. Vista móvil de cuenta comprobada a 390 × 844, sin desbordamiento horizontal después de corregir el encabezado.
 - ZIP comprimido real verificado en la prueba automatizada con la red bloqueada. La carga del ZIP mediante la extensión del navegador no se completó por su permiso de archivos locales; no se presenta como prueba manual aprobada.
@@ -71,7 +72,7 @@ Resultados reproducibles: `resultados/node-tests.txt`, `resultados/backend-roles
 
 ## Verificación de despliegue y pendientes de aceptación
 
-La API Render respondió **503 “Service Suspended”** el 27/11/2026. Las pantallas autenticadas están implementadas, pero aún requieren reactivar el servicio y probar cliente/admin reales. No se considera cerrado ese criterio hasta completar los siguientes casos:
+Las cuentas y los permisos se prueban contra la API original local con MongoDB real. La verificación pública debe distinguir el despliegue del frontend y la disponibilidad de la API en cada equipo. Lista de aceptación:
 
 1. Registro y login de cliente; perfil sin contraseña; cierre de sesión.
 2. Cliente accede a sus proyectos y recibe 403 en `/api/admin/users`.
@@ -80,7 +81,7 @@ La API Render respondió **503 “Service Suspended”** el 27/11/2026. Las pant
 5. Una segunda cuenta no obtiene resultados/exportaciones de un proyecto ajeno.
 6. Actualización de la PWA publicada: SW 2.6.0, persistencia de proyectos existentes y recarga sin red tras instalar el app shell.
 
-Antes de la entrega se debe registrar la URL del commit, la ejecución exitosa de Pages y las evidencias de esos recorridos reales. Un sitio de Pages disponible no prueba que la API Flask esté disponible.
+El acta de publicación registra el commit, la ejecución de Pages y las evidencias de los recorridos verificados. El uso desde otros equipos requiere que esos equipos tengan acceso a una API HTTPS o ejecuten su propia instancia local.
 
 ## Enlaces
 

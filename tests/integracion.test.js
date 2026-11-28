@@ -4,10 +4,24 @@ import assert from 'node:assert/strict';
 import { repositorioGitHub } from '../js/github.js';
 import { analizar, analizarGitHub, analizarZip, esc } from '../js/analyzer.js';
 import { reporteMD, documentoHTML } from '../js/report.js';
-import { api, guardarToken, tokenActual, API_BASE } from '../js/api.js';
+import { api, guardarToken, tokenActual, API_BASE, API_PREDETERMINADA, validarServidor, configurarServidor } from '../js/api.js';
+import { textoDocumentacion } from '../js/cloud.js';
 
 const originalFetch = globalThis.fetch;
-afterEach(() => { globalThis.fetch = originalFetch; guardarToken(''); });
+afterEach(() => { globalThis.fetch = originalFetch; configurarServidor(API_PREDETERMINADA); guardarToken(''); });
+test('Utiliza full_markdown del generador profesional de la API original', () => {
+  assert.equal(textoDocumentacion({ full_markdown: '# Documento profesional', readme: 'Resumen' }), '# Documento profesional');
+  assert.equal(textoDocumentacion('Texto heredado'), 'Texto heredado');
+  assert.equal(textoDocumentacion({ readme: 'Resumen' }), 'Resumen');
+});
+test('Servidor configurable admite HTTPS y loopback; rechaza destinos con credenciales', () => {
+  assert.equal(validarServidor('http://127.0.0.1:5000'), 'http://127.0.0.1:5000');
+  assert.equal(validarServidor('https://api.example.test/'), 'https://api.example.test');
+  for (const url of ['http://api.example.test', 'https://user:pass@api.example.test', 'https://api.example.test/path', 'https://api.example.test?token=abc']) assert.equal(validarServidor(url), null);
+  guardarToken('sesion-anterior');
+  configurarServidor('https://api.example.test');
+  assert.equal(tokenActual(), '');
+});
 test('URL de repositorio, .git y ramas con /', () => {
   assert.deepEqual(repositorioGitHub('https://github.com/equipo/proyecto.git'), { dueno: 'equipo', repo: 'proyecto', ref: 'HEAD' });
   assert.equal(repositorioGitHub('https://github.com/equipo/proyecto/tree/feature/pwa').ref, 'feature/pwa');

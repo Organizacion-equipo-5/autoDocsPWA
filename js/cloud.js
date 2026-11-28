@@ -1,6 +1,11 @@
-import { api, guardarToken, tokenActual, API_BASE } from './api.js';
+import { api, guardarToken, tokenActual, API_BASE, configurarServidor } from './api.js';
 import { esc } from './analyzer.js';
 import { repositorioGitHub } from './github.js';
+
+export function textoDocumentacion(documentacion) {
+  if (typeof documentacion === 'string') return documentacion;
+  return documentacion?.full_markdown || documentacion?.readme || 'El servidor todavía no generó la documentación.';
+}
 
 const enlaceSesion = '<a class="btn primary" href="#/cuenta">Iniciar sesión</a>';
 function errorVista(main, titulo, error) {
@@ -30,6 +35,10 @@ export async function vistaCuenta(main, aviso) {
     } catch (error) { if (tokenActual()) return errorVista(main, 'Mi cuenta', error); }
   }
   main.innerHTML = `<section class="hero"><h1>Cuenta de AutoDocs</h1><p>Accede a tus proyectos en el servidor. El rol de administrador lo asigna y valida el backend.</p></section>
+    <details class="tarjeta"><summary>Servidor de mi cuenta</summary><form id="servidor-cuenta">
+      <div class="campo"><label for="api-servidor">Dirección del servidor AutoDocs</label><input id="api-servidor" type="url" value="${esc(API_BASE)}" required></div>
+      <p>El acceso a tu cuenta y los proyectos que envíes usarán esta dirección. Para tu plataforma web local, inicia AutoDocs en http://127.0.0.1:5000. En otros dispositivos se necesita una API HTTPS accesible desde ellos.</p>
+      <button class="btn" type="submit">Guardar servidor</button><p id="servidor-error" class="error" role="alert" hidden></p></form></details>
     <form id="login" class="tarjeta"><h2 class="sub">Iniciar sesión</h2>
       <div class="campo"><label for="login-email">Correo electrónico</label><input id="login-email" name="email" type="email" autocomplete="username" required maxlength="254"></div>
       <div class="campo"><label for="login-password">Contraseña</label><input id="login-password" name="password" type="password" autocomplete="current-password" required></div>
@@ -41,6 +50,11 @@ export async function vistaCuenta(main, aviso) {
       <p>El registro crea una cuenta en AutoDocs. Los proyectos enviados al servidor pueden procesarse con proveedores de IA según su configuración. Usa código que tengas autorización de compartir.</p>
       <button class="btn" type="submit">Crear cuenta</button><p class="error" role="alert" id="registro-error" hidden></p></form>
     <p class="meta">Servidor: ${esc(API_BASE)}. También puedes <a href="#/nuevo">analizar archivos localmente sin cuenta</a>.</p>`;
+  document.getElementById('servidor-cuenta').onsubmit = async (e) => {
+    e.preventDefault();
+    try { configurarServidor(document.getElementById('api-servidor').value); await vistaCuenta(main, aviso); aviso('Servidor de cuenta guardado'); }
+    catch (error) { const el = document.getElementById('servidor-error'); el.textContent = error.message; el.hidden = false; }
+  };
   for (const [id, ruta] of [['login', 'login'], ['registro', 'register']]) {
     const form = document.getElementById(id);
     form.onsubmit = async (e) => {
@@ -115,7 +129,7 @@ export async function vistaRemoto(main, id, aviso) {
       ${['pending', 'error'].includes(estado.status) ? '<button class="btn primary" id="remoto-start" type="button">Iniciar análisis</button>' : ''}
       <a class="btn" href="#/nube">Volver a mis proyectos</a></div>
       ${datos ? `<div class="acciones">${['markdown', 'html', 'pdf'].map((tipo) => `<button type="button" class="btn" data-exportar="${tipo}">Descargar ${tipo.toUpperCase()}</button>`).join('')}</div>
-      <article class="tarjeta"><h2 class="sub">Documentación generada</h2><pre class="documentacion-remota">${esc(typeof datos.documentation === 'string' ? datos.documentation : JSON.stringify(datos.documentation || datos.results, null, 2))}</pre></article>` : '<p>Consulta el estado para ver el resultado cuando termine. Puedes volver a la lista mientras se procesa.</p>'}`;
+      <article class="tarjeta"><h2 class="sub">Documentación generada</h2><pre class="documentacion-remota">${esc(textoDocumentacion(datos.documentation))}</pre></article>` : '<p>Consulta el estado para ver el resultado cuando termine. Puedes volver a la lista mientras se procesa.</p>'}`;
     document.getElementById('remoto-refresh').onclick = () => vistaRemoto(main, id, aviso);
     const start = document.getElementById('remoto-start');
     if (start) start.onclick = async () => {

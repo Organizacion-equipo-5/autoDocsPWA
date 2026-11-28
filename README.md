@@ -20,7 +20,9 @@ La PWA combina el modo local con la API Flask existente de AutoDocs:
 - `#/admin`: usuarios y proyectos; permite actualizar nombres de usuario. El backend valida JWT y rol en cada operación administrativa.
 - `#/proyectos`, `#/nuevo` y `#/estado`: análisis local, almacenamiento IndexedDB y funciones PWA existentes.
 
-La URL pública del backend está en `js/api.js`: `https://autodocs-1.onrender.com` (misma API del cliente móvil). **Durante la verificación del 27/11/2026 respondió HTTP 503, “Service Suspended”. Hay que reactivar Render y completar las pruebas de cliente y administrador con cuentas reales antes de considerar esos recorridos verificados en producción.** GitHub Pages únicamente publica el frontend; no ejecuta Python ni MongoDB.
+Se reutiliza la API de la plataforma web AutoDocs IA y su generador de documentación profesional. La dirección predeterminada es `http://127.0.0.1:5000`, igual que en la plataforma web local. Se puede cambiar en **Mi cuenta → Servidor de mi cuenta** por una API HTTPS existente; cambiar de servidor cierra la sesión anterior. No requiere Render ni crea un backend nuevo.
+
+**GitHub Pages publica el frontend; la API local debe estar ejecutándose en el equipo que abre la PWA.** Desde otro dispositivo se necesita una API HTTPS accesible para ese dispositivo. No se presenta la dirección de loopback como un servidor público.
 
 Los proyectos locales no se transfieren automáticamente al servidor. El formulario de servidor indica explícitamente cuándo se envía el código. No se guardan contraseñas ni se envían JWT en URLs. Los planes comerciales siguen fuera del alcance de esta actualización. Los repositorios privados no se admiten.
 
@@ -35,7 +37,7 @@ Para verificar los permisos con los blueprints reales del backend y una base ais
 ```bash
 python tests/backend_roles.py --backend ../autoDocs-main
 ```
-Esta segunda prueba requiere Flask, Flask-JWT-Extended y las dependencias de importación de `routes/auth.py` y `routes/admin.py`. No llama a Render ni MongoDB. Consulta el reporte para distinguir pruebas aisladas de pruebas reales.
+Esta segunda prueba requiere Flask, Flask-JWT-Extended y las dependencias de importación de `routes/auth.py` y `routes/admin.py`. No llama a servicios remotos ni MongoDB. El reporte también incluye una verificación HTTP con la API original y MongoDB real en una base exclusiva de pruebas.
 
 ## Probar en local
 ```bash
