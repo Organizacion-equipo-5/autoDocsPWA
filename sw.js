@@ -1,6 +1,6 @@
 /* autoDocs · Service Worker
    Para publicar una nueva versión: cambia VERSION (p. ej. 1.0.0 -> 1.1.0). */
-const VERSION = '2.5.0';
+const VERSION = '2.6.0';
 const CACHE = 'autodocs-v' + VERSION;
 
 const ASSETS = [
@@ -11,6 +11,9 @@ const ASSETS = [
   'fonts/geist-latin.woff2',
   'fonts/jetbrains-mono-latin.woff2',
   'js/app.js',
+  'js/cloud.js',
+  'js/api.js',
+  'js/github.js',
   'js/config.js',
   'js/db.js',
   'js/landing.js', 

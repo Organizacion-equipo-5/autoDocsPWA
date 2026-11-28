@@ -1,0 +1,28 @@
+
+> autodocs-pwa@2.6.0 test
+> node --test tests/*.test.js
+
+✔ URL de repositorio, .git y ramas con / (4.2196ms)
+✔ Rechaza dominios engañosos, credenciales y URL ajenas (0.295ms)
+✔ Error explícito ante repositorio inexistente (38.0339ms)
+✔ Límites de GitHub 403 y 429 (0.8836ms)
+✔ No genera éxito cuando fallan todas las descargas (2.3274ms)
+✔ Advierte análisis parcial y árbol truncado (26.2642ms)
+✔ Respuesta inesperada de GitHub se informa (0.5638ms)
+✔ API propia usa Bearer y no almacena en caché (1.7194ms)
+✔ 401 elimina la sesión expirada (0.3565ms)
+✔ 403 no convierte un cliente en administrador (0.3175ms)
+✔ 503 de Render produce mensaje útil aunque sea HTML (0.2387ms)
+✔ Fallo de red no rompe el modo local (0.2134ms)
+✔ Multipart conserva el boundary generado por el navegador (0.464ms)
+✔ Exportación autenticada devuelve Blob (2.311ms)
+✔ Análisis local detecta función, clase y endpoint; exporta sin HTML inyectado (53.4969ms)
+✔ ZIP real comprimido detecta Python, endpoint y tabla SQL sin red (24.0277ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 328.6098

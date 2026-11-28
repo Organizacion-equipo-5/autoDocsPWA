@@ -1,5 +1,6 @@
 // Motor de análisis: recibe los archivos de un proyecto y devuelve su documentación técnica.
 import { leerZip } from './zip.js';
+import { repositorioGitHub, consultarGitHub } from './github.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const fallo = (msg) => Object.assign(new Error(msg), { amable: true });
@@ -183,35 +184,39 @@ export async function analizarZip(file, progreso) {
 }
 
 export async function analizarGitHub(url, progreso) {
-  const m = url.trim().match(/^https?:\/\/(?:www\.)?github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:\/tree\/([^?#]+))?\/?(?:[?#].*)?$/i);
+  const m = repositorioGitHub(url);
   if (!m) throw fallo('La URL debe tener la forma https://github.com/usuario/repositorio.');
-  const [, dueno, repo, rama] = m;
-  const ref = rama || 'HEAD';
+  const { dueno, repo, ref } = m;
   progreso('Consultando el repositorio…');
   let r;
-  try { r = await fetch(`https://api.github.com/repos/${dueno}/${repo}/git/trees/${encodeURIComponent(ref)}?recursive=1`); } catch { throw fallo('No se pudo conectar con GitHub. Revisa tu conexión.'); }
+  r = await consultarGitHub(`https://api.github.com/repos/${dueno}/${repo}/git/trees/${encodeURIComponent(ref)}?recursive=1`);
   if (r.status === 404) throw fallo('No se encontró el repositorio. Verifica la URL y que sea público.');
-  if (r.status === 403) throw fallo('GitHub limitó las consultas desde tu red. Espera un rato o sube el proyecto como .zip.');
+  if (r.status === 403 || r.status === 429) throw fallo('GitHub limitó las consultas desde tu red. Espera un rato o sube el proyecto como .zip.');
   if (!r.ok) throw fallo('GitHub respondió con un error. Inténtalo de nuevo.');
-  const { tree } = await r.json();
+  const { tree, truncated } = await r.json();
+  if (!Array.isArray(tree)) throw fallo('GitHub devolvió una respuesta no válida. Intenta con el archivo .zip.');
   const blobs = tree.filter((t) => t.type === 'blob' && !IGNORAR.test(t.path));
   const peso = (p) => (/readme\.md$/i.test(p) ? 0 : LENG[ext(p)] ? 1 : 2);
   const cand = blobs.filter((b) => aceptable(b.path, b.size || 0)).sort((a, b) => peso(a.path) - peso(b.path));
   const usar = cand.slice(0, MAX_GH);
   const avisos = cand.length > MAX_GH ? [`Por rendimiento se analizaron ${MAX_GH} de ${cand.length} archivos. Sube el .zip para un análisis completo.`] : [];
+  if (truncated) avisos.push('GitHub devolvió un árbol incompleto. Sube el .zip para revisar todos los archivos.');
+  if (!usar.length) throw fallo('El repositorio no contiene archivos de texto compatibles para analizar.');
   const archivos = [], cola = [...usar];
   let hechos = 0;
   const obrero = async () => {
     while (cola.length) {
       const b = cola.shift();
       try {
-        const x = await fetch(`https://raw.githubusercontent.com/${dueno}/${repo}/${ref}/${b.path.split('/').map(encodeURIComponent).join('/')}`);
+        const x = await consultarGitHub(`https://raw.githubusercontent.com/${dueno}/${repo}/${ref.split('/').map(encodeURIComponent).join('/')}/${b.path.split('/').map(encodeURIComponent).join('/')}`);
         if (x.ok) archivos.push({ path: b.path, text: await x.text() });
       } catch { /* se omite el archivo */ }
       progreso(`Descargando archivos (${++hechos}/${usar.length})…`);
     }
   };
   await Promise.all(Array.from({ length: 6 }, obrero));
+  if (!archivos.length) throw fallo('No se pudo descargar ningún archivo del repositorio. Revisa tu conexión o sube el .zip.');
+  if (archivos.length < usar.length) avisos.push(`Análisis parcial: se descargaron ${archivos.length} de ${usar.length} archivos seleccionados. Sube el .zip para completar el análisis.`);
   progreso('Analizando código…');
   return analizar({ nombre: repo, origen: `GitHub: ${dueno}/${repo}`, archivos, rutas: blobs.map((b) => b.path), avisos });
 }

@@ -2,6 +2,23 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.6.0] - 2026-11-27
+### Añadido
+- Registro e inicio/cierre de sesión mediante la API Flask existente; JWT por pestaña, sin contraseña persistida.
+- Área de cliente en servidor: creación desde ZIP o GitHub, inicio de análisis, consulta de estado/resultados y exportaciones autenticadas.
+- Área administrativa: listado de usuarios y proyectos y actualización de nombres; autorización aplicada por el backend.
+- Pruebas automatizadas del cliente API, fallos de GitHub, exportación y permisos de los blueprints Flask en una base aislada.
+- Documento de segunda entrega y matriz de cumplimiento de ambas columnas de la rúbrica.
+
+### Corregido
+- URLs de GitHub validadas por dominio y ruta con el mismo adaptador en formulario y motor.
+- Descargas totalmente fallidas ya no producen un análisis exitoso; las descargas parciales y árboles truncados se informan.
+- Tiempo máximo por solicitud GitHub y mensajes para límites 403/429 y servidor suspendido 503.
+
+### Despliegue
+- Caché `autodocs-v2.6.0`; conserva IndexedDB v2. Se incluyen los módulos de cuenta y API para abrir la interfaz sin conexión.
+- La API Render respondió HTTP 503 “Service Suspended” en la verificación inicial. Los flujos autenticados de producción requieren reactivarla y validarlos con cuentas de cliente y administrador.
+
 ## [2.5.0] - 2026-11-14
 ### Añadido
 - Fijar proyectos con una estrella (★); los fijados siempre aparecen primero.
