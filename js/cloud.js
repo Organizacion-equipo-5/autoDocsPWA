@@ -22,15 +22,19 @@ function cabecera(usuario) {
     ${usuario.role === 'admin' ? '<a class="btn" href="#/admin">Administración</a>' : ''}
     <button class="btn" id="cerrar-sesion" type="button">Cerrar sesión</button></div>`;
 }
-function enlazarSalida() {
-  document.getElementById('cerrar-sesion')?.addEventListener('click', () => { guardarToken(''); location.hash = '#/cuenta'; });
+function enlazarSalida(main, aviso) {
+  document.getElementById('cerrar-sesion')?.addEventListener('click', () => {
+    guardarToken('');
+    if (location.hash === '#/cuenta') vistaCuenta(main, aviso);
+    else location.hash = '#/cuenta';
+  });
 }
 export async function vistaCuenta(main, aviso) {
   if (tokenActual()) {
     try {
       const usuario = await perfil();
       main.innerHTML = `<section class="hero"><h1>Mi cuenta</h1></section>${cabecera(usuario)}<p>Tu cuenta y tus permisos se verifican con el servidor.</p>`;
-      enlazarSalida();
+      enlazarSalida(main, aviso);
       return;
     } catch (error) { if (tokenActual()) return errorVista(main, 'Mi cuenta', error); }
   }
@@ -90,7 +94,7 @@ export async function vistaNube(main, aviso) {
         <button class="btn primary" type="submit">Crear y analizar en servidor</button><p id="cloud-error" class="error" role="alert" hidden></p></form>
       <section class="tarjeta"><h2 class="sub">Proyectos de la cuenta</h2><button class="btn small" id="cloud-refresh" type="button">Actualizar lista</button>
         <ul class="lista">${proyectos.length ? proyectos.map((p) => `<li class="item"><div><a href="#/remoto/${encodeURIComponent(p._id)}">${esc(p.name)}</a><p class="meta">${esc(p.status)} · ${esc(p.language)}</p>${p.error_message ? `<p class="error">${esc(p.error_message)}</p>` : ''}</div></li>`).join('') : '<li>Aún no tienes proyectos en el servidor.</li>'}</ul></section>`;
-    enlazarSalida();
+    enlazarSalida(main, aviso);
     document.getElementById('cloud-refresh').onclick = () => vistaNube(main, aviso);
     document.getElementById('crear-nube').onsubmit = async (e) => {
       e.preventDefault();
@@ -177,7 +181,7 @@ export async function vistaAdmin(main, aviso) {
       <dl class="datos"><div><dt>Usuarios</dt><dd>${usuarios.length}</dd></div><div><dt>Proyectos</dt><dd>${proyectos.length}</dd></div><div><dt>Terminados</dt><dd>${proyectos.filter((p) => p.status === 'completed').length}</dd></div></dl>
       <section class="tarjeta"><h2 class="sub">Usuarios del sistema</h2><ul class="lista">${usuarios.map((u, i) => `<li class="item"><form data-usuario="${esc(u._id)}"><label for="usuario-${i}">Nombre de ${esc(u.email)}</label><input id="usuario-${i}" name="name" value="${esc(u.name)}" required maxlength="120"><p class="meta">Rol: ${esc(u.role)} · Plan: ${esc(u.plan)}</p><button class="btn small" type="submit">Guardar nombre de usuario</button></form></li>`).join('')}</ul></section>
       <section class="tarjeta"><h2 class="sub">Proyectos del sistema</h2><ul class="lista">${proyectos.length ? proyectos.map((p) => `<li class="item"><div><strong>${esc(p.name)}</strong><p>${esc(p.owner)} · ${esc(p.status)}</p><p class="meta">Calidad: ${esc(p.quality_score ?? 'Sin análisis')}</p></div></li>`).join('') : '<li>Sin proyectos.</li>'}</ul></section>`;
-    enlazarSalida();
+    enlazarSalida(main, aviso);
     main.querySelectorAll('[data-usuario]').forEach((form) => {
       form.onsubmit = async (e) => {
         e.preventDefault();
