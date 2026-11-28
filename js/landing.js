@@ -16,7 +16,8 @@ const FUNCIONES = [
   ['doc', 'Documentación técnica', 'Reporte con estadísticas, estructura, funciones, tablas SQL y diagrama entidad-relación en segundos.', 'Markdown · HTML'],
   ['chart', 'Dashboard de calidad', 'Puntaje de 0 a 100, porcentaje de funciones documentadas, TODO/FIXME, archivos largos y recomendaciones.', 'métricas · reglas'],
   ['save', 'Exportación profesional', 'Exporta tu documentación en PDF, Markdown o HTML listo para GitHub Pages o entrega universitaria.', 'PDF · Markdown · HTML'],
-  ['link', 'Integración GitHub', 'Indica la URL de un repositorio público y analízalo sin descargar nada.', 'GitHub API']
+  ['link', 'Integración GitHub', 'Indica la URL de un repositorio público y analízalo sin descargar nada.', 'GitHub API'],
+  ['chart', 'Cliente y administrador', 'Inicia sesión para gestionar proyectos en el servidor. El administrador consulta cuentas y proyectos con permisos validados por la API.', 'Cuenta · API REST · permisos']
 ];
 const PASOS = [
   ['Subir proyecto', 'Sube un .zip o indica la URL de un repositorio público de GitHub.'],
@@ -33,7 +34,7 @@ const li = (t, c = 'pr') => `<li>${ic('check', 'ic-s ' + c)} ${t}</li>`;
 
 export const INICIO = `
 <section class="lp-hero">
-  <span class="lp-badge glass"><i></i> 100% en tu navegador · PWA instalable</span>
+  <span class="lp-badge glass"><i></i> Modo local y cuenta en servidor · PWA</span>
   <h1 class="lp-h1">Documenta tu código<br><span class="lp-grad">automáticamente</span></h1>
   <p class="lp-lead">AutoDocs AI analiza tu proyecto, detecta funciones, clases y endpoints, y genera documentación técnica profesional en segundos.</p>
   <div class="lp-btns">
@@ -58,8 +59,8 @@ export const INICIO = `
 <div class="lp-stats">
   <div class="lp-stat glass"><b class="glow">12<em>+</em></b><span>Lenguajes detectados</span></div>
   <div class="lp-stat glass"><b class="glow-v">3<em class="v">×</em></b><span>Formatos de exportación</span></div>
-  <div class="lp-stat glass"><b class="glow">100<em>%</em></b><span>Local en tu navegador</span></div>
-  <div class="lp-stat glass"><b class="glow">0<em>*</em></b><span>Servidores necesarios</span></div>
+  <div class="lp-stat glass"><b class="glow">100<em>%</em></b><span>Análisis ZIP local</span></div>
+  <div class="lp-stat glass"><b class="glow">2</b><span>Modos: local y servidor</span></div>
 </div>
 
 <section id="features" class="lp-sec">
@@ -70,6 +71,7 @@ export const INICIO = `
 </section>
 
 <section id="how" class="lp-how glass">
+  <div class="lp-btns"><a class="lp-btn p" href="#/cuenta">Acceder a mi cuenta</a><a class="lp-btn" href="#/nube">Proyectos en servidor</a><a class="lp-btn" href="#/admin">Administración</a></div>
   <div class="lp-head"><span class="lp-eyebrow">// flujo del sistema</span><h2 class="lp-h2">Cómo funciona</h2><p>Del archivo al PDF en 5 pasos.</p></div>
   <div class="lp-grid g5">
     ${PASOS.map(([t, d], n) => `<div class="lp-paso"><span class="num">0${n + 1}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}

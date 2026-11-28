@@ -1,0 +1,15 @@
+test_01_sin_jwt (__main__.PermisosBackend.test_01_sin_jwt) ... ok
+test_02_cliente_no_admin (__main__.PermisosBackend.test_02_cliente_no_admin) ... ok
+test_03_admin_si (__main__.PermisosBackend.test_03_admin_si) ... ok
+test_04_claim_no_eleva_rol (__main__.PermisosBackend.test_04_claim_no_eleva_rol) ... ok
+test_05_cambio_rol_revoca (__main__.PermisosBackend.test_05_cambio_rol_revoca) ... ok
+test_06_login_real (__main__.PermisosBackend.test_06_login_real) ... ok
+test_07_login_incorrecto (__main__.PermisosBackend.test_07_login_incorrecto) ... ok
+test_08_registro_no_crea_admin (__main__.PermisosBackend.test_08_registro_no_crea_admin) ... C:\Users\sanch\Downloads\autoDocs-main SAJI\autoDocs-main\routes\auth.py:36: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  "created_at": datetime.utcnow().isoformat(),
+ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 7.697s
+
+OK

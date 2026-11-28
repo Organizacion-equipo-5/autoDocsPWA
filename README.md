@@ -12,8 +12,32 @@ Sin dependencias ni paso de *build*: HTML, CSS y JavaScript puro.
 - Diagramas Mermaid: estructura, clases y entidad-relación (se dibujan con conexión; el código siempre se exporta).
 - Proyectos guardados en IndexedDB (se pueden **fijar** y **ordenar** por fecha, nombre o calidad), copia de seguridad JSON, instalación y actualización controlada.
 
-## Alcance actual y pendientes
-Esta versión es 100 % cliente. Quedan fuera porque requieren servidor: mejoras con IA, análisis de modelos de aprendizaje automático, cuentas de usuario y planes. Los repositorios privados tampoco se admiten.
+## Segunda entrega · 28 de noviembre de 2026 · v2.6.0
+La PWA combina el modo local con la API Flask existente de AutoDocs:
+- `#/cuenta`: registro de cliente, inicio y cierre de sesión; JWT en `sessionStorage`.
+- `#/nube`: proyectos de la cuenta, creación desde ZIP/GitHub, análisis y consulta de resultados en servidor.
+- `#/remoto/:id`: estado, documentación y descargas con `Authorization: Bearer`.
+- `#/admin`: usuarios y proyectos; permite actualizar nombres de usuario. El backend valida JWT y rol en cada operación administrativa.
+- `#/proyectos`, `#/nuevo` y `#/estado`: análisis local, almacenamiento IndexedDB y funciones PWA existentes.
+
+Se reutiliza la API de la plataforma web AutoDocs IA y su generador de documentación profesional. La dirección predeterminada es `http://127.0.0.1:5000`, igual que en la plataforma web local. **Mi cuenta → Servidor de mi cuenta** permite elegir la API original (5000) o la instancia aislada de verificación (5001); cambiar de servidor cierra la sesión anterior. Los destinos están definidos explícitamente en `js/api.js`. No requiere Render ni crea un backend nuevo.
+
+**GitHub Pages publica el frontend; la API local debe estar ejecutándose en el equipo que abre la PWA.** Desde otro dispositivo se necesita una API HTTPS accesible para ese dispositivo. No se presenta la dirección de loopback como un servidor público.
+
+Los proyectos locales no se transfieren automáticamente al servidor. El formulario de servidor indica explícitamente cuándo se envía el código. No se guardan contraseñas ni se envían JWT en URLs. Los planes comerciales siguen fuera del alcance de esta actualización. Los repositorios privados no se admiten.
+
+Documentación de la entrega: [criterios, arquitectura y verificación](docs/entrega-2/ENTREGA.md).
+
+## Pruebas
+Node.js 24 o superior, sin instalar paquetes:
+```bash
+npm test
+```
+Para verificar los permisos con los blueprints reales del backend y una base aislada en memoria:
+```bash
+python tests/backend_roles.py --backend ../autoDocs-main
+```
+Esta segunda prueba requiere Flask, Flask-JWT-Extended y las dependencias de importación de `routes/auth.py` y `routes/admin.py`. No llama a servicios remotos ni MongoDB. El reporte también incluye una verificación HTTP con la API original y MongoDB real en una base exclusiva de pruebas.
 
 ## Probar en local
 ```bash

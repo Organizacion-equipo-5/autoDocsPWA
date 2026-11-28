@@ -187,7 +187,7 @@ a.item-titulo:hover { color: var(--primary); }
 .nav-links a { color: var(--text-2); text-decoration: none; font-size: .9rem; transition: color .2s; }
 .nav-links a:hover { color: var(--primary); }
 .solo-pc { display: none; }
-.tabs { grid-template-columns: repeat(4, 1fr); }
+.tabs { grid-template-columns: repeat(5, 1fr); }
 .theme-float { position: fixed; z-index: 40; right: 16px; bottom: calc(72px + env(safe-area-inset-bottom)); width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: var(--text); cursor: pointer; padding: 0; transition: transform .2s; }
 .theme-float:hover { transform: scale(1.08); }
 @media (min-width: 860px) {
@@ -277,3 +277,14 @@ main.landing { max-width: none; padding: 0; }
 .lp-foot p { margin: 0; font: .85rem var(--mono); color: var(--text-2); }
 
 @media print { .theme-float { display: none !important; } }
+
+.documentacion-remota { white-space: pre-wrap; overflow-wrap: anywhere; font: .9rem/1.6 var(--mono); }
+#documento-formato { width: 100%; min-height: 70vh; border: 1px solid var(--line); border-radius: 12px; background: white; margin-top: 16px; }
+[data-usuario] { width: 100%; min-width: 0; }
+@media (min-width: 860px) and (max-width: 1300px) { .nav-links { display: none; } }
+@media (min-width: 860px) { .top { flex-wrap: wrap; } .top-right { flex-wrap: wrap; } }
+@media (max-width: 859px) {
+  .top { flex-wrap: wrap; }
+  .brand { white-space: nowrap; }
+  .top-right { flex: 1 1 100%; flex-wrap: wrap; gap: 8px; }
+}
