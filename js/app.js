@@ -199,7 +199,7 @@ async function vistaNuevo() {
     if (!f) return marcar(fz.elements.archivo, 'Elige un archivo .zip.'), fz.elements.archivo.focus();
     if (!/\.zip$/i.test(f.name)) return marcar(fz.elements.archivo, 'El archivo debe ser un .zip.'), fz.elements.archivo.focus();
     if (f.size > 50 * 1048576) return marcar(fz.elements.archivo, 'El archivo supera los 50 MB.'), fz.elements.archivo.focus();
-    iniciar(f.name.replace(/\.zip$/i, ''), 'Archivo ' + f.name, (p) => analizarZip(f, p));
+    iniciar(f.name.replace(/\.zip$/i, ''), 'Archivo ' + f.name, (p) => analizarZip(f, p)).catch(() => aviso('No se pudo guardar el proyecto. Revisa el almacenamiento del navegador.'));
   });
   fg.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -207,7 +207,7 @@ async function vistaNuevo() {
     const m = repositorioGitHub(url);
     if (!m) return marcar(fg.elements.url, 'Escribe una URL como https://github.com/usuario/repositorio.'), fg.elements.url.focus();
     if (!navigator.onLine) return marcar(fg.elements.url, 'Sin conexión: conéctate para analizar un repositorio o sube el .zip.'), fg.elements.url.focus();
-    iniciar(m.repo, `GitHub: ${m.dueno}/${m.repo}`, (p) => analizarGitHub(url, p));
+    iniciar(m.repo, `GitHub: ${m.dueno}/${m.repo}`, (p) => analizarGitHub(url, p)).catch(() => aviso('No se pudo guardar el proyecto. Revisa el almacenamiento del navegador.'));
   });
 }
 

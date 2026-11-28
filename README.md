@@ -20,7 +20,7 @@ La PWA combina el modo local con la API Flask existente de AutoDocs:
 - `#/admin`: usuarios y proyectos; permite actualizar nombres de usuario. El backend valida JWT y rol en cada operación administrativa.
 - `#/proyectos`, `#/nuevo` y `#/estado`: análisis local, almacenamiento IndexedDB y funciones PWA existentes.
 
-Se reutiliza la API de la plataforma web AutoDocs IA y su generador de documentación profesional. La dirección predeterminada es `http://127.0.0.1:5000`, igual que en la plataforma web local. Se puede cambiar en **Mi cuenta → Servidor de mi cuenta** por una API HTTPS existente; cambiar de servidor cierra la sesión anterior. No requiere Render ni crea un backend nuevo.
+Se reutiliza la API de la plataforma web AutoDocs IA y su generador de documentación profesional. La dirección predeterminada es `http://127.0.0.1:5000`, igual que en la plataforma web local. **Mi cuenta → Servidor de mi cuenta** permite elegir la API original (5000) o la instancia aislada de verificación (5001); cambiar de servidor cierra la sesión anterior. Los destinos están definidos explícitamente en `js/api.js`. No requiere Render ni crea un backend nuevo.
 
 **GitHub Pages publica el frontend; la API local debe estar ejecutándose en el equipo que abre la PWA.** Desde otro dispositivo se necesita una API HTTPS accesible para ese dispositivo. No se presenta la dirección de loopback como un servidor público.
 

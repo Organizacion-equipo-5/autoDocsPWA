@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { repositorioGitHub } from '../js/github.js';
 import { analizar, analizarGitHub, analizarZip, esc } from '../js/analyzer.js';
 import { reporteMD, documentoHTML } from '../js/report.js';
-import { api, guardarToken, tokenActual, API_BASE, API_PREDETERMINADA, validarServidor, configurarServidor } from '../js/api.js';
+import { api, guardarToken, tokenActual, obtenerServidor, API_PREDETERMINADA, validarServidor, configurarServidor } from '../js/api.js';
 import { textoDocumentacion } from '../js/cloud.js';
 
 const originalFetch = globalThis.fetch;
@@ -15,12 +15,12 @@ test('Utiliza full_markdown del generador profesional de la API original', () =>
   assert.equal(textoDocumentacion({ readme: 'Resumen' }), 'Resumen');
   assert.ok(!textoDocumentacion('<img src="data:image/png;base64,AAAA">').includes('base64'));
 });
-test('Servidor configurable admite HTTPS y loopback; rechaza destinos con credenciales', () => {
+test('Servidor configurable admite solo los destinos locales explícitos de AutoDocs', () => {
   assert.equal(validarServidor('http://127.0.0.1:5000'), 'http://127.0.0.1:5000');
-  assert.equal(validarServidor('https://api.example.test/'), 'https://api.example.test');
+  assert.equal(validarServidor('http://127.0.0.1:5001/'), 'http://127.0.0.1:5001');
   for (const url of ['http://api.example.test', 'https://user:pass@api.example.test', 'https://api.example.test/path', 'https://api.example.test?token=abc']) assert.equal(validarServidor(url), null);
   guardarToken('sesion-anterior');
-  configurarServidor('https://api.example.test');
+  configurarServidor('http://127.0.0.1:5001');
   assert.equal(tokenActual(), '');
 });
 test('URL de repositorio, .git y ramas con /', () => {
@@ -58,7 +58,7 @@ test('Respuesta inesperada de GitHub se informa', async () => {
 test('API propia usa Bearer y no almacena en caché', async () => {
   guardarToken('token-de-prueba');
   globalThis.fetch = async (url, opciones) => {
-    assert.equal(url, API_BASE + '/api/auth/me');
+    assert.equal(url, obtenerServidor() + '/api/auth/me');
     assert.equal(opciones.headers.Authorization, 'Bearer token-de-prueba');
     assert.equal(opciones.cache, 'no-store');
     assert.ok(!url.includes('token='));

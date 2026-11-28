@@ -52,7 +52,7 @@ Documento de referencia: [primera entrega en Drive](https://docs.google.com/docu
 ## Configuración y contratos
 
 - Frontend: sitio estático, rutas relativas y navegación hash, compatible con `/autoDocsPWA/`.
-- API existente de la plataforma web: `http://127.0.0.1:5000`, predeterminada en `js/api.js`; no contiene secretos. Mi cuenta permite elegir otra dirección HTTPS existente o una API de loopback HTTP.
+- API existente de la plataforma web: `http://127.0.0.1:5000`, predeterminada en `js/api.js`; no contiene secretos. Mi cuenta permite elegir la API original en 5000 o la instancia de verificación en 5001. La lista de destinos es explícita; una futura API HTTPS debe agregarse en la configuración del código.
 - No se configura Render. GitHub Pages sirve el frontend: para las cuentas se necesita ejecutar la API local en el equipo que abre la PWA, o usar un servidor HTTPS accesible desde ese dispositivo. Loopback no es un despliegue público del backend.
 - JWT: `sessionStorage` por pestaña, con respaldo solo en memoria si el almacenamiento no está disponible; se elimina al cerrar sesión o ante 401/422. No se guarda la contraseña.
 - Exportación remota: Bearer en cabecera y Blob descargable; no se añade el token a la URL.
