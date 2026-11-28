@@ -13,6 +13,7 @@ test('Utiliza full_markdown del generador profesional de la API original', () =>
   assert.equal(textoDocumentacion({ full_markdown: '# Documento profesional', readme: 'Resumen' }), '# Documento profesional');
   assert.equal(textoDocumentacion('Texto heredado'), 'Texto heredado');
   assert.equal(textoDocumentacion({ readme: 'Resumen' }), 'Resumen');
+  assert.ok(!textoDocumentacion('<img src="data:image/png;base64,AAAA">').includes('base64'));
 });
 test('Servidor configurable admite HTTPS y loopback; rechaza destinos con credenciales', () => {
   assert.equal(validarServidor('http://127.0.0.1:5000'), 'http://127.0.0.1:5000');

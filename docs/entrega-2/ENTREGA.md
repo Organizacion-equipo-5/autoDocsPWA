@@ -31,7 +31,23 @@ Documento de referencia: [primera entrega en Drive](https://docs.google.com/docu
 | Node test / unittest | Verifica reglas, errores, serialización y permisos con datos aislados, sin modificar producción |
 | Git y GitHub Actions | Historial de cambios y pruebas obligatorias antes de desplegar Pages |
 
-`github.js` adapta URL y red de GitHub; `api.js` encapsula el servidor y la sesión; `db.js` encapsula IndexedDB. `analyzer.js` concentra el análisis y `report.js` produce exportaciones. `cloud.js` contiene las vistas de cuenta, cliente y administrador. `app.js` enruta las pantallas. Son separaciones por responsabilidad y adaptadores funcionales; no se afirma que el proyecto implemente un framework MVC completo ni un Web Worker. El análisis local es asíncrono en el hilo principal.
+`github.js` adapta URL y red de GitHub; `api.js` encapsula el servidor y la sesión; `db.js` encapsula IndexedDB. `analyzer.js` concentra el análisis y `report.js` produce exportaciones. `cloud.js` contiene las vistas de cuenta, cliente y administrador. `app.js` enruta las pantallas. La arquitectura utiliza módulos por responsabilidad y adaptadores funcionales. El análisis local es asíncrono en el hilo principal.
+
+| Patrón o principio | Aplicación concreta y justificación |
+|---|---|
+| Adaptador | `api.js` y `github.js` convierten los contratos de dos servicios distintos en funciones reutilizables. Centralizan errores, cabeceras y tiempos de espera para que las vistas no dupliquen esas reglas. |
+| Encapsulación de persistencia | `db.js` concentra transacciones y operaciones IndexedDB. Las vistas no dependen de detalles de apertura ni de las solicitudes de bajo nivel. |
+| Separación de responsabilidades | Análisis, reportes, persistencia, acceso a API y vistas están en módulos separados. Permite probar el motor sin DOM y conservar el generador profesional del servidor. |
+| Observador mediante eventos | Los eventos `online`, `offline`, `hashchange` y `statechange` actualizan conectividad, navegación y avisos de actualización cuando cambia el estado correspondiente. |
+
+## Justificación de los lenguajes
+
+| Lenguaje | Justificación en los componentes |
+|---|---|
+| HTML | Estructura semántica, formularios nativos, etiquetas y controles compatibles con teclado y lectores de pantalla. |
+| CSS | Reutiliza el diseño existente y adapta navegación, formularios y tablas al ancho disponible mediante media queries. |
+| JavaScript | Ejecuta módulos ES y APIs nativas del navegador: Fetch, IndexedDB, Service Worker, Blob y DecompressionStream. Mantiene la PWA sin compilación ni dependencias npm de ejecución. |
+| Python | Reutiliza Flask, el analizador, el generador profesional y el exportador de la primera entrega. Mantener esa implementación evita duplicar sus reglas en el cliente y permite probar la autorización con unittest. |
 
 ## Configuración y contratos
 
@@ -92,4 +108,4 @@ El acta de publicación registra el commit, la ejecución de Pages y las evidenc
 - [Repositorio backend](https://github.com/Organizacion-equipo-5/autoDocs)
 - [Carpeta de entrega en Drive](https://drive.google.com/drive/folders/1GQVZjAv54VntFHvrQfuRxUrBnTBMsEgW)
 
-El video demostrativo pertenece a la lista de la primera entrega (31/10/2026). La rúbrica de la segunda entrega no lo vuelve a pedir. No se inventa una URL de video ni se arrastran los resultados antiguos de 304 pruebas como si correspondieran a esta versión.
+El video demostrativo corresponde a la primera entrega (31/10/2026). Este reporte cubre los criterios de la segunda entrega del 28/11/2026 y utiliza resultados de pruebas de la versión 2.6.0.

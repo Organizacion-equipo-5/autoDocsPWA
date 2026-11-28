@@ -3,8 +3,8 @@ import { esc } from './analyzer.js';
 import { repositorioGitHub } from './github.js';
 
 export function textoDocumentacion(documentacion) {
-  if (typeof documentacion === 'string') return documentacion;
-  return documentacion?.full_markdown || documentacion?.readme || 'El servidor todavía no generó la documentación.';
+  const texto = typeof documentacion === 'string' ? documentacion : documentacion?.full_markdown || documentacion?.readme || 'El servidor todavía no generó la documentación.';
+  return texto.replace(/<img\b[^>]*>/gi, '[Diagrama disponible en la vista con formato y en los archivos exportados]');
 }
 
 const enlaceSesion = '<a class="btn primary" href="#/cuenta">Iniciar sesión</a>';
@@ -129,7 +129,22 @@ export async function vistaRemoto(main, id, aviso) {
       ${['pending', 'error'].includes(estado.status) ? '<button class="btn primary" id="remoto-start" type="button">Iniciar análisis</button>' : ''}
       <a class="btn" href="#/nube">Volver a mis proyectos</a></div>
       ${datos ? `<div class="acciones">${['markdown', 'html', 'pdf'].map((tipo) => `<button type="button" class="btn" data-exportar="${tipo}">Descargar ${tipo.toUpperCase()}</button>`).join('')}</div>
-      <article class="tarjeta"><h2 class="sub">Documentación generada</h2><pre class="documentacion-remota">${esc(textoDocumentacion(datos.documentation))}</pre></article>` : '<p>Consulta el estado para ver el resultado cuando termine. Puedes volver a la lista mientras se procesa.</p>'}`;
+      <article class="tarjeta"><h2 class="sub">Documentación generada</h2><button class="btn" id="remoto-preview" type="button">Vista previa con formato</button>
+      <iframe id="documento-formato" title="Vista previa del documento técnico" sandbox="" referrerpolicy="no-referrer" hidden></iframe>
+      <pre class="documentacion-remota">${esc(textoDocumentacion(datos.documentation))}</pre></article>` : '<p>Consulta el estado para ver el resultado cuando termine. Puedes volver a la lista mientras se procesa.</p>'}`;
+    const preview = document.getElementById('remoto-preview');
+    if (preview) preview.onclick = async () => {
+      preview.disabled = true;
+      try {
+        const blob = await api(`/api/export/${clave}/html`, { archivo: true });
+        const marco = document.getElementById('documento-formato');
+        marco.srcdoc = await blob.text();
+        marco.hidden = false;
+        main.querySelector('.documentacion-remota').hidden = true;
+        aviso('Vista con formato cargada');
+      } catch (error) { aviso(error.message); }
+      finally { preview.disabled = false; }
+    };
     document.getElementById('remoto-refresh').onclick = () => vistaRemoto(main, id, aviso);
     const start = document.getElementById('remoto-start');
     if (start) start.onclick = async () => {
