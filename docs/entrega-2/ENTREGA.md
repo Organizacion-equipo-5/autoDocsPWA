@@ -13,7 +13,7 @@ Documento de referencia: [primera entrega en Drive](https://docs.google.com/docu
 | Sugerido 1 | Justificación de patrones de diseño | Adaptadores para GitHub y API propia; capa de persistencia; vistas separadas del analizador; enrutador hash; eventos del SW | Documentado con módulos concretos |
 | Sugerido 1 | Justificación de lenguajes | HTML: estructura y accesibilidad; CSS: presentación adaptable; JavaScript: cliente/PWA; Python: servidor y pruebas de roles | Documentado |
 | Sugerido 2 | Archivos de código fuente y configuración | `js/`, `css/`, `index.html`, `manifest.json`, `sw.js`, `package.json`, `.github/workflows/` | Código entregado en repositorio |
-| Sugerido 3 | Evidencia de almacenamiento y documentación en plataforma de versionado | Historial Git, README, CHANGELOG, esta matriz, resultados y capturas en `docs/entrega-2/` | Completar con commit y ejecución de publicación |
+| Sugerido 3 | Evidencia de almacenamiento y documentación en plataforma de versionado | Historial Git, README, CHANGELOG, esta matriz, resultados y capturas en `docs/entrega-2/` | PR 2 fusionada, commit y Pages registrados en el acta |
 | Para entregar | Sitio de presencia con proyecto y servicios | `#/`: funcionalidades, flujo, tecnologías, servicios y enlaces de acceso | Revisado en navegador |
 | Para entregar | Apartados de cliente y administrador | `#/cuenta`, `#/nube`, `#/remoto/:id`, `#/admin`; JWT y permisos comprobados por Flask | Pruebas aisladas de roles y HTTP con MongoDB real |
 | Para entregar | Módulo principal con API(s) | Análisis local desde GitHub REST + archivos públicos; integración REST de proyectos/análisis/exportaciones en Flask | GitHub real y API original local probados |
@@ -77,25 +77,25 @@ La primera entrega ya describe las variables secretas y dependencias del servido
 
 ## Resultados comprobados
 
-- 18 pruebas JavaScript aprobadas, 0 fallas. Incluyen servidor configurable, contrato `full_markdown`, URL, 403/429 de GitHub, descarga parcial, árbol truncado, fallo total, Bearer/no-store, expiración, 403 de permisos, 503, red, multipart, exportación Blob, detección y ZIP comprimido sin red.
+- 19 pruebas JavaScript aprobadas, 0 fallas. Incluyen servidor permitido, validación de rutas antes de enviar credenciales, contrato `full_markdown`, URL, 403/429 de GitHub, descarga parcial, árbol truncado, fallo total, Bearer/no-store, expiración, 403 de permisos, 503, red, multipart, exportación Blob, detección y ZIP comprimido sin red.
 - 8 pruebas de los blueprints Flask reales de la copia local, con Flask test client y colecciones de memoria: sin JWT 401; cliente 403; admin 200; un claim `role=admin` no eleva al cliente; cambiar el rol revoca permisos; login/perfil; contraseña incorrecta; registro no crea un admin.
-- Estas 26 pruebas aisladas se complementan con solicitudes HTTP a la misma aplicación Flask y MongoDB real, usando una base exclusiva de verificación y cuentas sintéticas. Se verifican registro, login, perfil, cliente 403, administrador 200, modificación de nombre, proyecto ZIP, análisis `completed`, documentación profesional, exportación y aislamiento entre usuarios. No se usaron claves de Groq ni se modificaron usuarios o proyectos existentes.
+- Estas 27 pruebas aisladas se complementan con 22 comprobaciones HTTP a la misma aplicación Flask y MongoDB real, usando una base exclusiva de verificación y cuentas sintéticas. Se verifican registro, login, perfil, cliente 403, administrador 200, modificación de nombre, proyecto ZIP, análisis `completed`, documentación profesional, exportación Markdown/HTML/PDF y aislamiento entre usuarios. No se usaron claves de Groq ni se modificaron usuarios o proyectos existentes.
 - Navegador Chrome: sitio de presencia, formularios de cuenta, bloqueo administrativo sin sesión, validación ZIP vacío y análisis real de `Organizacion-equipo-5/autoDocsPWA` mediante GitHub. Resultado: 50 archivos, 73 funciones, 41/100 sobre el código remoto anterior a esta actualización; es una métrica del analizador, no una calificación de la entrega.
 - Exportación Markdown descargada y verificada. Vista móvil de cuenta comprobada a 390 × 844, sin desbordamiento horizontal después de corregir el encabezado.
 - ZIP comprimido real verificado en la prueba automatizada con la red bloqueada. La carga del ZIP mediante la extensión del navegador no se completó por su permiso de archivos locales; no se presenta como prueba manual aprobada.
 
 Resultados reproducibles: `resultados/node-tests.txt`, `resultados/backend-roles.txt`, `tests/integracion.test.js`, `tests/backend_roles.py` y `tests/fixtures/demo.zip`.
 
-## Verificación de despliegue y pendientes de aceptación
+## Verificación de despliegue y alcance de las pruebas
 
-Las cuentas y los permisos se prueban contra la API original local con MongoDB real. La verificación pública debe distinguir el despliegue del frontend y la disponibilidad de la API en cada equipo. Lista de aceptación:
+Las cuentas y los permisos se probaron contra la API original local con MongoDB real. El frontend se publicó y actualizó a 2.6.0. La evidencia distingue las comprobaciones HTTP de los recorridos realizados en Chrome:
 
-1. Registro y login de cliente; perfil sin contraseña; cierre de sesión.
-2. Cliente accede a sus proyectos y recibe 403 en `/api/admin/users`.
-3. Administrador consulta usuarios/proyectos y guarda un cambio de nombre autorizado.
-4. Cliente crea proyecto, inicia análisis, obtiene `completed`, consulta documentación y descarga el formato permitido por su plan.
-5. Una segunda cuenta no obtiene resultados/exportaciones de un proyecto ajeno.
-6. Actualización de la PWA publicada: SW 2.6.0, persistencia de proyectos existentes y recarga sin red tras instalar el app shell.
+1. HTTP aprobado: registro y login de cliente; perfil sin contraseña.
+2. HTTP aprobado: cliente consulta sus proyectos y recibe 403 en `/api/admin/users`.
+3. HTTP aprobado: administrador consulta usuarios/proyectos y guarda un cambio de nombre autorizado.
+4. HTTP aprobado: cliente crea un proyecto ZIP, inicia análisis, obtiene `completed`, consulta documentación y exporta Markdown, HTML y PDF.
+5. HTTP aprobado: una segunda cuenta no obtiene resultados ni exportaciones de un proyecto ajeno.
+6. Chrome aprobado: actualización de la PWA pública a SW 2.6.0. La conservación de proyectos entre versiones no se atribuye a una migración manual probada: IndexedDB permanece en versión 2. El ZIP sin red fue probado automáticamente; no se afirma una prueba manual completa de recarga offline.
 
 El acta de publicación registra el commit, la ejecución de Pages y las evidencias de los recorridos verificados. El uso desde otros equipos requiere que esos equipos tengan acceso a una API HTTPS o ejecuten su propia instancia local.
 
