@@ -2,32 +2,33 @@
 > autodocs-pwa@2.6.0 test
 > node --test tests/*.test.js
 
-✔ Utiliza full_markdown del generador profesional de la API original (2.1419ms)
-✔ Servidor configurable admite solo los destinos locales explícitos de AutoDocs (0.4157ms)
-✔ URL de repositorio, .git y ramas con / (7.7993ms)
-✔ Rechaza dominios engañosos, credenciales y URL ajenas (0.3711ms)
-✔ Error explícito ante repositorio inexistente (145.6464ms)
-✔ Límites de GitHub 403 y 429 (1.6096ms)
-✔ No genera éxito cuando fallan todas las descargas (5.096ms)
-✔ Advierte análisis parcial y árbol truncado (49.6875ms)
-✔ Respuesta inesperada de GitHub se informa (0.7376ms)
-✔ API propia usa Bearer y no almacena en caché (0.9163ms)
-✔ 401 elimina la sesión expirada (0.6965ms)
-✔ 403 no convierte un cliente en administrador (0.5952ms)
-✔ 503 de Render produce mensaje útil aunque sea HTML (0.5125ms)
-✔ Fallo de red no rompe el modo local (0.3327ms)
-✔ Multipart conserva el boundary generado por el navegador (0.6909ms)
-✔ Exportación autenticada devuelve Blob (2.2579ms)
-✔ Análisis local detecta función, clase y endpoint; exporta sin HTML inyectado (79.463ms)
-✔ ZIP real comprimido detecta Python, endpoint y tabla SQL sin red (26.2022ms)
-ℹ tests 18
+✔ Utiliza full_markdown del generador profesional de la API original (1.6616ms)
+✔ Servidor configurable admite solo los destinos locales explícitos de AutoDocs (0.3406ms)
+✔ URL de repositorio, .git y ramas con / (2.4006ms)
+✔ Rechaza dominios engañosos, credenciales y URL ajenas (0.3274ms)
+✔ Error explícito ante repositorio inexistente (40.9735ms)
+✔ Límites de GitHub 403 y 429 (0.8147ms)
+✔ No genera éxito cuando fallan todas las descargas (2.4225ms)
+✔ Advierte análisis parcial y árbol truncado (31.2298ms)
+✔ Respuesta inesperada de GitHub se informa (1.0742ms)
+✔ API propia usa Bearer y no almacena en caché (1.5055ms)
+✔ API rechaza rutas arbitrarias, traversal y consultas antes de enviar credenciales (0.448ms)
+✔ 401 elimina la sesión expirada (0.3956ms)
+✔ 403 no convierte un cliente en administrador (0.4143ms)
+✔ 503 de Render produce mensaje útil aunque sea HTML (0.431ms)
+✔ Fallo de red no rompe el modo local (0.2509ms)
+✔ Multipart conserva el boundary generado por el navegador (0.5903ms)
+✔ Exportación autenticada devuelve Blob (2.3269ms)
+✔ Análisis local detecta función, clase y endpoint; exporta sin HTML inyectado (60.9041ms)
+✔ ZIP real comprimido detecta Python, endpoint y tabla SQL sin red (33.8397ms)
+ℹ tests 19
 ℹ suites 0
-ℹ pass 18
+ℹ pass 19
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 597.4611
+ℹ duration_ms 407.9023
 npm notice
 npm notice New major version of npm available! 10.9.0 -> 12.2.3
 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3

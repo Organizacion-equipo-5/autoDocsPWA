@@ -42,6 +42,10 @@ function comprobarEstado(respuesta, ruta) {
   if (respuesta.status === 503) throw Object.assign(new Error('El servidor está suspendido o temporalmente fuera de servicio. Inténtalo más tarde; puedes seguir usando el modo local.'), { status: 503 });
 }
 export async function api(ruta, { method = 'GET', body, archivo = false } = {}) {
+  // Solo contratos de AutoDocs; nunca rutas, consultas ni destinos arbitrarios.
+  if (!/^\/api\/(?:auth\/(?:register|login|me)|projects\/(?:[a-z0-9_-]{1,100})?|analysis\/[a-z0-9_-]{1,100}\/(?:start|status|results)|export\/[a-z0-9_-]{1,100}\/(?:markdown|html|pdf)|admin\/(?:users(?:\/[a-z0-9_-]{1,100})?|projects))$/i.test(ruta)) {
+    throw new Error('La ruta solicitada no pertenece a la API de AutoDocs.');
+  }
   const headers = {};
   const token = tokenActual();
   if (token) headers.Authorization = 'Bearer ' + token;

@@ -66,6 +66,12 @@ test('API propia usa Bearer y no almacena en caché', async () => {
   };
   assert.equal((await api('/api/auth/me')).role, 'user');
 });
+test('API rechaza rutas arbitrarias, traversal y consultas antes de enviar credenciales', async () => {
+  globalThis.fetch = async () => { throw new Error('No debe llamar a la red'); };
+  for (const ruta of ['https://evil.test', '/api/analysis/../../auth/me/status', '/api/auth/me?token=abc', '/api/analysis/%2e%2e/status']) {
+    await assert.rejects(api(ruta), /no pertenece/);
+  }
+});
 test('401 elimina la sesión expirada', async () => {
   guardarToken('caducado');
   globalThis.fetch = async () => Response.json({ msg: 'expired' }, { status: 401 });
